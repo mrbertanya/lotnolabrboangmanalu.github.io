@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>LKPD Kelas IV - Tema Globalisasi</title>
+<style>
+  :root{
+    --primary:#2563eb;
+    --secondary:#1e40af;
+    --bg:#f9fafb;
+    --card:#ffffff;
+    --text:#1f2937;
+    --muted:#6b7280;
+    --accent:#dbeafe;
+    --success:#22c55e;
+    --danger:#ef4444;
+  }
+  body.dark{
+    --bg:#111827;
+    --card:#1f2937;
+    --text:#f9fafb;
+    --muted:#9ca3af;
+    --accent:#1e3a8a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);}
+  header{background:var(--primary);color:white;padding:1.5rem;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,0.1);position:relative;}
+  header h1{margin:0;font-size:1.75rem;}
+  header p{margin:.25rem 0 0;font-size:.95rem;opacity:.9;}
+  #theme-toggle{position:absolute;top:1rem;right:1rem;background:var(--card);color:var(--text);border:1px solid var(--muted);padding:.4rem .8rem;border-radius:.5rem;cursor:pointer;font-size:.9rem;}
+  main{max-width:960px;margin:auto;padding:1.5rem;}
+  section{background:var(--card);padding:1.5rem;margin-bottom:1.5rem;border-radius:1rem;box-shadow:0 4px 10px rgba(0,0,0,0.05);}
+  h2{margin-top:0;color:var(--secondary);}
+  p{margin:.5rem 0;}
+  .question{margin-bottom:1rem;}
+  label{display:flex;align-items:center;gap:.5rem;padding:.5rem;border:1px solid #e5e7eb;border-radius:.5rem;cursor:pointer;transition:.2s;}
+  body.dark label{border:1px solid #374151;}
+  label:hover{background:var(--accent);color:white;}
+  input[type="text"], textarea{width:100%;padding:.6rem;border:1px solid #d1d5db;border-radius:.5rem;margin-top:.5rem;font-size:1rem;}
+  body.dark input[type="text"],body.dark textarea{background:#111827;color:var(--text);border:1px solid #374151;}
+  textarea{resize:vertical;}
+  .progress{height:20px;background:#e5e7eb;border-radius:1rem;overflow:hidden;margin:1rem 0;}
+  body.dark .progress{background:#374151;}
+  .progress-bar{height:100%;width:0;background:var(--primary);color:white;text-align:center;font-size:.8rem;line-height:20px;transition:width .4s ease;}
+  button{background:var(--primary);color:white;border:none;padding:.75rem 1.25rem;margin:.25rem;cursor:pointer;border-radius:.75rem;font-size:1rem;transition:.2s;}
+  button:hover{background:var(--secondary);}
+  #hasil h3{margin-top:0;}
+  .result{background:var(--accent);padding:.75rem;margin-top:.5rem;border-radius:.5rem;font-size:.95rem;color:white;}
+  .correct{background:#16a34a;}
+  .wrong{background:#dc2626;}
+</style>
+</head>
+<body>
+<header>
+  <h1>LKPD Kelas IV - Tema Globalisasi</h1>
+  <p>Oleh: LOT NOLA BR BOANG MANALU</p>
+  <button id="theme-toggle">🌙 Dark</button>
+</header>
+<main>
+  <section>
+    <h2>Petunjuk Pengisian</h2>
+    <p>✅ Bacalah doa terlebih dahulu sebelum mulai mengerjakan soal.</p>
+    <p>✅ Pastikan perangkat (HP/komputer) terhubung dengan internet dengan baik.</p>
+    <p>✅ Kerjakan soal sesuai urutan yang tersedia pada website ini.</p>
+  </section>
+
+  <section>
+    <h2>Pilihan Ganda</h2>
+    <div id="pg-container"></div>
+  </section>
+
+  <section>
+    <h2>Isian Singkat</h2>
+    <div id="isian-container"></div>
+  </section>
+
+  <section>
+    <h2>Uraian</h2>
+    <div id="uraian-container"></div>
+  </section>
+
+  <section>
+    <h2>Progress</h2>
+    <div class="progress"><div id="progress" class="progress-bar"></div></div>
+    <p><span id="filled-count">0</span>/<span id="total-count">0</span> soal terisi</p>
+  </section>
+
+  <section style="text-align:center">
+    <button id="btn-submit">✅ Submit</button>
+    <button id="btn-clear" style="background:var(--danger)">🗑️ Clear</button>
+    <button id="btn-download" style="background:var(--success)">⬇️ Download Jawaban</button>
+    <div id="hasil"></div>
+  </section>
+</main>
+<script>
+// ========== Data Soal ==========
+const pg=[
+  {id:1,q:"Negara Indonesia dikenal negara lain sebagai negara yang kepribadian penduduknya ....",options:{a:"Keras",b:"Ramah",c:"Pemarah",d:"Penjajah"},ans:"b"},
+  {id:2,q:"Untuk dapat mencegah dampak buruk dari globalisasi maka kita harus tetap memegang teguh ....",options:{a:"Tradisi buruk",b:"Kebudayaan asing",c:"Nilai dan norma bangsa",d:"Konsumerisme"},ans:"c"},
+  {id:3,q:"Globalisasi terutama didukung oleh kemajuan di bidang ....",options:{a:"Politik",b:"Ekonomi",c:"Ilmu pengetahuan dan teknologi",d:"Militer"},ans:"c"},
+  {id:4,q:"Contoh globalisasi dalam bidang komunikasi adalah ....",options:{a:"Gotong royong",b:"Telepon genggam",c:"Pakaian adat",d:"Pasar tradisional"},ans:"b"},
+  {id:5,q:"Agar tidak terpengaruh negatif globalisasi, kita harus ....",options:{a:"Mengikuti semua budaya luar",b:"Menolak semua budaya asing",c:"Menyaring budaya asing sesuai norma",d:"Mengabaikan budaya sendiri"},ans:"c"},
+  // tambahkan sampai 25 soal
+];
+
+const isian=[
+  {id:1,q:"Globalisasi adalah ....",ans:"proses mendunia"},
+  {id:2,q:"Contoh globalisasi di bidang komunikasi adalah ....",ans:"internet"},
+  {id:3,q:"Contoh globalisasi di bidang transportasi adalah ....",ans:"pesawat"},
+  {id:4,q:"Sikap yang baik terhadap globalisasi adalah ....",ans:"menyaring"},
+  {id:5,q:"Salah satu dampak negatif globalisasi adalah ....",ans:"konsumerisme"},
+  {id:6,q:"Contoh globalisasi di bidang ekonomi adalah ....",ans:"perdagangan bebas"},
+  {id:7,q:"Bahasa internasional yang banyak digunakan adalah ....",ans:"inggris"},
+  {id:8,q:"Internet adalah contoh kemajuan di bidang ....",ans:"teknologi"},
+  {id:9,q:"Globalisasi dapat mempererat ....",ans:"hubungan antar negara"},
+  {id:10,q:"Salah satu sikap bijak menghadapi globalisasi adalah ....",ans:"menjaga budaya sendiri"},
+];
+
+const uraian=[
+  {id:1,q:"Jelaskan dampak positif globalisasi bagi kehidupan sehari-hari!"},
+  {id:2,q:"Bagaimana cara generasi muda menghadapi arus globalisasi?"},
+  {id:3,q:"Apa contoh nyata globalisasi di lingkungan sekolah?"},
+  {id:4,q:"Mengapa kita perlu menyaring pengaruh globalisasi?"},
+  {id:5,q:"Tuliskan perbedaan dampak positif dan negatif globalisasi!"},
+];
+
+// ========== Render Soal ==========
+function createPGItem(item){
+  const div=document.createElement("div");
+  div.className="question";
+  div.innerHTML=`<p><strong>${item.id}. ${item.q}</strong></p>`;
+  for(const k in item.options){
+    const lbl=document.createElement("label");
+    lbl.innerHTML=`<input type="radio" name="pg-${item.id}" value="${k}"> ${k}. ${item.options[k]}`;
+    div.appendChild(lbl);
+  }
+  return div;
+}
+pg.forEach(item=>document.getElementById("pg-container").appendChild(createPGItem(item)));
+
+isian.forEach(it=>{
+  const div=document.createElement("div");
+  div.className="question";
+  div.innerHTML=`<p><strong>${it.id}. ${it.q}</strong></p><input type="text" name="is-${it.id}">`;
+  document.getElementById("isian-container").appendChild(div);
+});
+
+uraian.forEach(it=>{
+  const div=document.createElement("div");
+  div.className="question";
+  div.innerHTML=`<p><strong>${it.id}. ${it.q}</strong></p><textarea name="ur-${it.id}" rows="3"></textarea>`;
+  document.getElementById("uraian-container").appendChild(div);
+});
+
+// ========== Progress ==========
+function updateProgress(){
+  const total=pg.length+isian.length+uraian.length;
+  let filled=0;
+  pg.forEach(p=>{ if(document.querySelector(`input[name=pg-${p.id}]:checked`)) filled++; });
+  isian.forEach(it=>{ if(document.querySelector(`input[name=is-${it.id}]`).value.trim()!=="") filled++; });
+  uraian.forEach(it=>{ if(document.querySelector(`textarea[name=ur-${it.id}]`).value.trim()!=="") filled++; });
+  document.getElementById("total-count").textContent=total;
+  document.getElementById("filled-count").textContent=filled;
+  document.getElementById("progress").style.width=(filled/total*100)+"%";
+  document.getElementById("progress").textContent=Math.round((filled/total*100))+"%";
+}
+document.addEventListener("input",updateProgress);updateProgress();
+
+// ========== Submit ==========
+document.getElementById("btn-submit").addEventListener("click",function(e){
+  e.preventDefault();
+  let score=0,max=pg.length+isian.length;
+  let result="";
+  pg.forEach(p=>{
+    const sel=document.querySelector(`input[name=pg-${p.id}]:checked`);
+    if(sel){
+      if(sel.value===p.ans){score++;result+=`<div class="result correct">Soal ${p.id} ✅ Benar</div>`;}
+      else{result+=`<div class="result wrong">Soal ${p.id} ❌ Salah</div>`;}
+    }
+  });
+  isian.forEach(it=>{
+    const val=document.querySelector(`input[name=is-${it.id}]`).value.trim().toLowerCase();
+    if(val){
+      if(val.includes(it.ans)){score++;result+=`<div class="result correct">Isian ${it.id} ✅ Benar</div>`;}
+      else{result+=`<div class="result wrong">Isian ${it.id} ❌ Kurang Tepat</div>`;}
+    }
+  });
+  uraian.forEach(it=>{
+    const val=document.querySelector(`textarea[name=ur-${it.id}]`).value.trim();
+    if(val){result+=`<div class="result">Uraian ${it.id} ✏️ Sudah diisi</div>`;}
+  });
+  document.getElementById("hasil").innerHTML=`<h3>📊 Hasil:</h3>${result}<p><strong>Nilai PG+Isian: ${score}/${max}</strong></p>`;
+});
+
+// ========== Clear ==========
+document.getElementById("btn-clear").addEventListener("click",function(e){
+  e.preventDefault();
+  document.querySelectorAll("input[type=radio]").forEach(r=>r.checked=false);
+  document.querySelectorAll("input[type=text],textarea").forEach(t=>t.value="");
+  document.getElementById("hasil").innerHTML="";
+  updateProgress();
+});
+
+// ========== Download ==========
+document.getElementById("btn-download").addEventListener("click",function(e){
+  e.preventDefault();
+  const ans={pg:{},isian:{},uraian:{}};
+  pg.forEach(p=>{
+    const sel=document.querySelector(`input[name=pg-${p.id}]:checked`);
+    ans.pg[p.id]=sel?sel.value:"";
+  });
+  isian.forEach(it=>{
+    ans.isian[it.id]=document.querySelector(`input[name=is-${it.id}]`).value;
+  });
+  uraian.forEach(it=>{
+    ans.uraian[it.id]=document.querySelector(`textarea[name=ur-${it.id}]`).value;
+  });
+  const blob=new Blob([JSON.stringify(ans,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="jawaban.json";a.click();
+});
+
+// ========== Theme Toggle ==========
+const toggleBtn=document.getElementById("theme-toggle");
+function applyTheme(theme){
+  if(theme==="dark"){document.body.classList.add("dark");toggleBtn.textContent="☀️ Light";}
+  else{document.body.classList.remove("dark");toggleBtn.textContent="🌙 Dark";}
+  localStorage.setItem("theme",theme);
+}
+toggleBtn.addEventListener("click",()=>{
+  if(document.body.classList.contains("dark")){applyTheme("light");}
+  else{applyTheme("dark");}
+});
+if(window.matchMedia("(prefers-color-scheme: dark)").matches){applyTheme("dark");}
+else{applyTheme("light");}
+if(localStorage.getItem("theme")){applyTheme(localStorage.getItem("theme"));}
+</script>
+</body>
+</html>
